@@ -18,6 +18,17 @@ import speakingT1 from './pages/speaking-t1.mdx'
 import speakingT2 from './pages/speaking-t2.mdx'
 import speakingT3 from './pages/speaking-t3.mdx'
 import speakingPron from './pages/speaking-pron.mdx'
+import themeStart from './pages/theme-start.mdx'
+import themeTech from './pages/theme-tech.mdx'
+import themeWork from './pages/theme-work.mdx'
+import themeEducation from './pages/theme-education.mdx'
+import themeHealth from './pages/theme-health.mdx'
+import themeEnvironment from './pages/theme-environment.mdx'
+import themeCity from './pages/theme-city.mdx'
+import themeFamily from './pages/theme-family.mdx'
+import themeAbroad from './pages/theme-abroad.mdx'
+import themeMoney from './pages/theme-money.mdx'
+import themeSociety from './pages/theme-society.mdx'
 import grammarMap from './pages/grammar-map.mdx'
 import grammarConj from './pages/grammar-conj.mdx'
 import grammarPast from './pages/grammar-past.mdx'
@@ -71,6 +82,24 @@ export const sections: Section[] = [
       { id: 't2', label: 'T2 · Ask questions', Page: speakingT2 },
       { id: 't3', label: 'T3 · Give your opinion', Page: speakingT3 },
       { id: 'pron', label: 'Pronunciation', Page: speakingPron },
+    ],
+  },
+  {
+    id: 'themes',
+    label: 'Themes',
+    group: 'Exam skills',
+    subs: [
+      { id: 'start', label: 'Start here', Page: themeStart },
+      { id: 'tech', label: 'Technologie', Page: themeTech },
+      { id: 'work', label: 'Travail', Page: themeWork },
+      { id: 'education', label: 'Éducation', Page: themeEducation },
+      { id: 'health', label: 'Santé', Page: themeHealth },
+      { id: 'environment', label: 'Environnement', Page: themeEnvironment },
+      { id: 'city', label: 'Ville et logement', Page: themeCity },
+      { id: 'family', label: 'Famille', Page: themeFamily },
+      { id: 'abroad', label: 'Étranger et voyages', Page: themeAbroad },
+      { id: 'money', label: 'Consommation', Page: themeMoney },
+      { id: 'society', label: 'Société', Page: themeSociety },
     ],
   },
   {
