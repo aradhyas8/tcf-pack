@@ -13,6 +13,7 @@ import writingMemory from './pages/writing-memory.mdx'
 import writingT1 from './pages/writing-t1.mdx'
 import writingT2 from './pages/writing-t2.mdx'
 import writingT3 from './pages/writing-t3.mdx'
+import writingT3Topics from './pages/writing-t3-topics.mdx'
 import speakingStart from './pages/speaking-start.mdx'
 import speakingT1 from './pages/speaking-t1.mdx'
 import speakingT2 from './pages/speaking-t2.mdx'
@@ -70,7 +71,8 @@ export const sections: Section[] = [
       { id: 'plan', label: 'Types & checklist', Page: writingPlan },
       { id: 't1', label: 'T1 · Message', Page: writingT1 },
       { id: 't2', label: 'T2 · Article & letter', Page: writingT2 },
-      { id: 't3', label: 'T3 · Stance', Page: writingT3 },
+      { id: 't3', label: 'T3 · How to write', Page: writingT3 },
+      { id: 't3-topics', label: 'T3 · Topics', Page: writingT3Topics },
       { id: 'memory', label: 'Memory sheet', Page: writingMemory },
     ],
   },
