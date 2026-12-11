@@ -16,6 +16,8 @@ import writingT3 from './pages/writing-t3.mdx'
 import speakingStart from './pages/speaking-start.mdx'
 import speakingT1 from './pages/speaking-t1.mdx'
 import speakingT2 from './pages/speaking-t2.mdx'
+import speakingT2Bank from './pages/speaking-t2-bank.mdx'
+import speakingT2Plan from './pages/speaking-t2-plan.mdx'
 import speakingT3 from './pages/speaking-t3.mdx'
 import speakingPron from './pages/speaking-pron.mdx'
 import themeStart from './pages/theme-start.mdx'
@@ -80,6 +82,8 @@ export const sections: Section[] = [
       { id: 'start', label: 'Start here', Page: speakingStart },
       { id: 't1', label: 'T1 · Interview', Page: speakingT1 },
       { id: 't2', label: 'T2 · Ask questions', Page: speakingT2 },
+      { id: 't2-bank', label: 'T2 · Question bank', Page: speakingT2Bank },
+      { id: 't2-plan', label: 'T2 · 4-day plan', Page: speakingT2Plan },
       { id: 't3', label: 'T3 · Give your opinion', Page: speakingT3 },
       { id: 'pron', label: 'Pronunciation', Page: speakingPron },
     ],
