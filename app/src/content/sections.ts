@@ -82,7 +82,7 @@ export const sections: Section[] = [
     group: 'Exam skills',
     subs: [
       { id: 'start', label: 'Start here', Page: speakingStart },
-      { id: 't1', label: 'T1 · Interview', Page: speakingT1 },
+      { id: 't1', label: 'T1 · Questions about you', Page: speakingT1 },
       { id: 't2', label: 'T2 · Ask questions', Page: speakingT2 },
       { id: 't2-bank', label: 'T2 · Question bank', Page: speakingT2Bank },
       { id: 't2-plan', label: 'T2 · 4-day plan', Page: speakingT2Plan },
