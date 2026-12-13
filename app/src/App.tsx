@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/sidebar'
 import { mdxComponents } from './content/components'
 import { buildHits } from './content/search'
-import { sections } from './content/sections'
+import { isMore, sections } from './content/sections'
 
 // The study plan, Today view and countdown run only on your computer (`npm run dev`).
 // In the website build DEV is false, so this import and everything behind it are left out.
@@ -23,7 +23,7 @@ const Local = import.meta.env.DEV ? lazy(() => import('./content/local')) : null
 const LOCAL = Local ? ([{ id: 'today', label: 'Today' }, { id: 'plan', label: 'Study plan' }] as const) : []
 type LocalId = 'today' | 'plan'
 const isLocal = (id: string): id is LocalId => LOCAL.some((l) => l.id === id)
-const HOME = Local ? 'today' : 'overview'
+const HOME = Local ? 'today' : 'exam-week'
 
 type Route = { section: string; sub?: string; anchor?: string }
 const readHash = (): Route => {
@@ -31,23 +31,31 @@ const readHash = (): Route => {
   if (isLocal(section)) return { section }
   const s = sections.find((x) => x.id === section)
   if (!s) return { section: HOME }
-  return { section, sub: s.subs.length ? (s.subs.find((x) => x.id === sub)?.id ?? s.subs[0].id) : undefined, anchor }
+  return { section, sub: s.subs.length ? (s.subs.find((x) => x.id === sub)?.id ?? (s.subs.find((x) => !x.more) ?? s.subs[0]).id) : undefined, anchor }
 }
 const href = (r: Route) => '#' + [r.section, r.sub ?? (r.anchor ? '-' : ''), r.anchor ?? ''].filter(Boolean).join('/')
 const go = (r: Route) => {
   location.hash = href(r)
 }
 
-// every page in reading order, for previous / next
-const pages: (Route & { label: string })[] = sections.flatMap((s) =>
-  s.subs.length ? s.subs.map((p) => ({ section: s.id, sub: p.id, label: p.label })) : [{ section: s.id, label: s.label }],
+// every page in reading order, for previous / next: the main pages first, then the ones under "More"
+type Listed = Route & { label: string; more: boolean }
+const listed: Listed[] = sections.flatMap((s) =>
+  s.subs.length
+    ? s.subs.map((p) => ({ section: s.id, sub: p.id, label: p.label, more: isMore(s, p) }))
+    : [{ section: s.id, label: s.label, more: isMore(s) }],
+)
+const pages: (Route & { label: string })[] = [...listed.filter((p) => !p.more), ...listed.filter((p) => p.more)]
+// entries under "More": a whole section (Themes, Grammar…) once, or a single page of a main section
+const moreEntries: (Route & { label: string })[] = sections.flatMap((s) =>
+  s.more ? [{ section: s.id, label: s.label }] : s.subs.filter((p) => p.more).map((p) => ({ section: s.id, sub: p.id, label: `${s.label} · ${p.label}` })),
 )
 // sidebar order (local views first), for the quick actions
 const allPages: (Route & { label: string })[] = [...LOCAL.map((l) => ({ section: l.id, label: l.label })), ...pages]
 const pageIndex = (r: Route, list = pages) => list.findIndex((p) => p.section === r.section && p.sub === r.sub)
 
 const ICONS: Record<string, typeof FileTextIcon> = {
-  today: CalendarCheckIcon, plan: CalendarRangeIcon, overview: CompassIcon, method: GraduationCapIcon, lr: BookOpenIcon,
+  today: CalendarCheckIcon, plan: CalendarRangeIcon, 'exam-week': CalendarCheckIcon, overview: CompassIcon, method: GraduationCapIcon, lr: BookOpenIcon,
   writing: PenLineIcon, speaking: MicIcon, grammar: BookAIcon, vocab: LanguagesIcon, answers: NotebookPenIcon,
 }
 const iconFor = (id: string) => ICONS[id] ?? FileTextIcon
@@ -195,22 +203,25 @@ function AppSidebar({ route }: { route: Route }) {
                   </SidebarMenuItem>
                 )
               })}
-              {sections.map((s) => {
+              {sections.filter((s) => !s.more).map((s) => {
                 const open = route.section === s.id
                 const Icon = iconFor(s.id)
+                // pages under "More" stay hidden here, unless one is the page you are on
+                const subs = s.subs.filter((sub) => !sub.more || (open && route.sub === sub.id))
+                const count = s.subs.filter((sub) => !sub.more).length
                 return (
                   <SidebarMenuItem key={s.id}>
                     <SidebarMenuButton isActive={open} aria-current={open && !s.subs.length ? 'page' : undefined} className="tcf-nav" onClick={() => nav({ section: s.id })}>
                       <Icon />
                       <span>
                         {s.label}
-                        {s.subs.length > 0 && <span className="sr-only">, {s.subs.length} pages</span>}
+                        {count > 0 && <span className="sr-only">, {count} pages</span>}
                       </span>
                     </SidebarMenuButton>
-                    {s.subs.length > 0 && !open && <SidebarMenuBadge aria-hidden className="font-normal">{s.subs.length}</SidebarMenuBadge>}
-                    {s.subs.length > 0 && open && (
+                    {count > 0 && !open && <SidebarMenuBadge aria-hidden className="font-normal">{count}</SidebarMenuBadge>}
+                    {subs.length > 0 && open && (
                       <SidebarMenuSub className="tcf-subnav">
-                        {s.subs.map((sub) => (
+                        {subs.map((sub) => (
                           <SidebarMenuSubItem key={sub.id}>
                             <SidebarMenuSubButton asChild isActive={route.sub === sub.id}>
                               <button type="button" aria-current={route.sub === sub.id ? 'page' : undefined} className="w-full" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
@@ -222,12 +233,56 @@ function AppSidebar({ route }: { route: Route }) {
                   </SidebarMenuItem>
                 )
               })}
+              <MoreMenu route={route} nav={nav} />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         </nav>
       </SidebarContent>
     </Sidebar>
+  )
+}
+
+// "More": every page that is not needed for exam week. Closed unless you are on one of its pages.
+function MoreMenu({ route, nav }: { route: Route; nav: (r: Route) => void }) {
+  const inMore = moreEntries.some((e) => e.section === route.section && (!e.sub || e.sub === route.sub))
+  const [choice, setChoice] = useState<boolean | null>(null)
+  useEffect(() => setChoice(null), [route.section, route.sub])
+  const open = choice ?? inMore
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton className="tcf-nav" aria-expanded={open} onClick={() => setChoice(!open)}>
+        <ListTreeIcon />
+        <span>More (only if you need it)</span>
+      </SidebarMenuButton>
+      {!open && <SidebarMenuBadge aria-hidden className="font-normal">{moreEntries.length}</SidebarMenuBadge>}
+      {open && (
+        <SidebarMenuSub className="tcf-subnav">
+          {moreEntries.flatMap((e) => {
+            const s = sections.find((x) => x.id === e.section)!
+            const here = route.section === e.section
+            const items = [
+              <SidebarMenuSubItem key={e.section + (e.sub ?? '')}>
+                <SidebarMenuSubButton asChild className="h-auto min-h-7 py-1" isActive={here && (e.sub ? route.sub === e.sub : !s.subs.length)}>
+                  <button type="button" className="w-full text-left" onClick={() => nav(e)}>{e.label}</button>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>,
+            ]
+            // an open section under "More" (Themes, Grammar) lists its pages
+            if (!e.sub && here)
+              for (const sub of s.subs)
+                items.push(
+                  <SidebarMenuSubItem key={e.section + '/' + sub.id}>
+                    <SidebarMenuSubButton asChild className="h-auto min-h-7 py-1" isActive={route.sub === sub.id}>
+                      <button type="button" aria-current={route.sub === sub.id ? 'page' : undefined} className="w-full pl-5 text-left" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>,
+                )
+            return items
+          })}
+        </SidebarMenuSub>
+      )}
+    </SidebarMenuItem>
   )
 }
 
