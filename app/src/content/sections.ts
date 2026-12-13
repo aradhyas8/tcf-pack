@@ -43,6 +43,7 @@ import grammarErrors from './pages/grammar-errors.mdx'
 import vocab from './pages/vocab.mdx'
 import answers from './pages/answers.mdx'
 import method from './pages/method.mdx'
+import examWeek from './pages/exam-week.mdx'
 
 export type Page = { id: string; label: string; Page: MDXContent }
 export type Section = { id: string; label: string; group: 'Start' | 'Exam skills' | 'Toolkit'; Page?: MDXContent; subs: Page[] }
@@ -50,6 +51,7 @@ export type Section = { id: string; label: string; group: 'Start' | 'Exam skills
 export const sections: Section[] = [
   { id: 'overview', label: 'Overview', group: 'Start', Page: overview, subs: [] },
   { id: 'method', label: 'How to study', group: 'Start', Page: method, subs: [] },
+  { id: 'exam-week', label: 'Exam week · Top topics', group: 'Start', Page: examWeek, subs: [] },
   {
     id: 'lr',
     label: 'Reading & listening',
