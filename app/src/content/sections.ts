@@ -45,24 +45,24 @@ import answers from './pages/answers.mdx'
 import method from './pages/method.mdx'
 import examWeek from './pages/exam-week.mdx'
 
-export type Page = { id: string; label: string; Page: MDXContent }
-export type Section = { id: string; label: string; group: 'Start' | 'Exam skills' | 'Toolkit'; Page?: MDXContent; subs: Page[] }
+export type Page = { id: string; label: string; Page: MDXContent; more?: boolean }
+export type Section = { id: string; label: string; group: 'Start' | 'Exam skills' | 'Toolkit'; Page?: MDXContent; subs: Page[]; more?: boolean }
 
+// Exam week first. Pages marked `more` are kept (links to them still work) but sit under "More" in the sidebar.
 export const sections: Section[] = [
-  { id: 'overview', label: 'Overview', group: 'Start', Page: overview, subs: [] },
-  { id: 'method', label: 'How to study', group: 'Start', Page: method, subs: [] },
-  { id: 'exam-week', label: 'Exam week · Top topics', group: 'Start', Page: examWeek, subs: [] },
+  { id: 'exam-week', label: 'Exam week · Start here', group: 'Start', Page: examWeek, subs: [] },
   {
-    id: 'lr',
-    label: 'Reading & listening',
+    id: 'speaking',
+    label: 'Speaking',
     group: 'Exam skills',
     subs: [
-      { id: 'reading', label: 'Reading patterns', Page: cePatterns },
-      { id: 'listening', label: 'Listening patterns', Page: coPatterns },
-      { id: 'traps', label: 'Trap sheet', Page: lrTraps },
-      { id: 'daily', label: 'Practice session', Page: lrDaily },
-      { id: 'plan', label: 'Which questions', Page: lrPlan },
-      { id: 'basics', label: 'Scoring', Page: lrBasics },
+      { id: 'start', label: 'Start here', Page: speakingStart, more: true },
+      { id: 't1', label: 'T1 · Questions about you', Page: speakingT1, more: true },
+      { id: 't2', label: 'T2 · Ask questions', Page: speakingT2, more: true },
+      { id: 't2-bank', label: 'T2 · Question bank', Page: speakingT2Bank },
+      { id: 't2-plan', label: 'T2 · 4-day plan', Page: speakingT2Plan },
+      { id: 't3', label: 'T3 · Give your opinion', Page: speakingT3 },
+      { id: 'pron', label: 'Pronunciation', Page: speakingPron, more: true },
     ],
   },
   {
@@ -70,32 +70,34 @@ export const sections: Section[] = [
     label: 'Writing',
     group: 'Exam skills',
     subs: [
-      { id: 'plan', label: 'Types & checklist', Page: writingPlan },
+      { id: 'plan', label: 'Types & checklist', Page: writingPlan, more: true },
       { id: 't1', label: 'T1 · Message', Page: writingT1 },
       { id: 't2', label: 'T2 · Article & letter', Page: writingT2 },
       { id: 't3', label: 'T3 · How to write', Page: writingT3 },
       { id: 't3-topics', label: 'T3 · Topics', Page: writingT3Topics },
-      { id: 'memory', label: 'Memory sheet', Page: writingMemory },
+      { id: 'memory', label: 'Memory sheet', Page: writingMemory, more: true },
     ],
   },
   {
-    id: 'speaking',
-    label: 'Speaking',
+    id: 'lr',
+    label: 'Reading & listening',
     group: 'Exam skills',
     subs: [
-      { id: 'start', label: 'Start here', Page: speakingStart },
-      { id: 't1', label: 'T1 · Questions about you', Page: speakingT1 },
-      { id: 't2', label: 'T2 · Ask questions', Page: speakingT2 },
-      { id: 't2-bank', label: 'T2 · Question bank', Page: speakingT2Bank },
-      { id: 't2-plan', label: 'T2 · 4-day plan', Page: speakingT2Plan },
-      { id: 't3', label: 'T3 · Give your opinion', Page: speakingT3 },
-      { id: 'pron', label: 'Pronunciation', Page: speakingPron },
+      { id: 'reading', label: 'Reading patterns', Page: cePatterns, more: true },
+      { id: 'listening', label: 'Listening patterns', Page: coPatterns, more: true },
+      { id: 'daily', label: 'Practice session', Page: lrDaily },
+      { id: 'traps', label: 'Trap sheet', Page: lrTraps },
+      { id: 'plan', label: 'Which questions', Page: lrPlan, more: true },
+      { id: 'basics', label: 'Scoring', Page: lrBasics, more: true },
     ],
   },
+  { id: 'overview', label: 'Overview', group: 'Start', Page: overview, subs: [], more: true },
+  { id: 'method', label: 'How to study', group: 'Start', Page: method, subs: [], more: true },
   {
     id: 'themes',
-    label: 'Themes',
+    label: 'Themes (ideas for T3)',
     group: 'Exam skills',
+    more: true,
     subs: [
       { id: 'start', label: 'Start here', Page: themeStart },
       { id: 'tech', label: 'Technologie', Page: themeTech },
@@ -114,6 +116,7 @@ export const sections: Section[] = [
     id: 'grammar',
     label: 'Grammar',
     group: 'Toolkit',
+    more: true,
     subs: [
       { id: 'map', label: 'Start here', Page: grammarMap },
       { id: 'conj', label: 'Conjugation', Page: grammarConj },
@@ -125,6 +128,9 @@ export const sections: Section[] = [
       { id: 'errors', label: 'Top mistakes', Page: grammarErrors },
     ],
   },
-  { id: 'vocab', label: 'Vocabulary', group: 'Toolkit', Page: vocab, subs: [] },
-  { id: 'answers', label: 'My answers', group: 'Toolkit', Page: answers, subs: [] },
+  { id: 'vocab', label: 'Vocabulary', group: 'Toolkit', Page: vocab, subs: [], more: true },
+  { id: 'answers', label: 'My answers', group: 'Toolkit', Page: answers, subs: [], more: true },
 ]
+
+// A page is "more" if its section or the page itself is marked so.
+export const isMore = (s: Section, sub?: Page) => Boolean(s.more || sub?.more)
